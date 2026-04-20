@@ -6,8 +6,12 @@
 project1/
 ├── practice01/          # 练习目录1 - 基础LLM调用
 │   └── llm_client.py     # LLM客户端代码
-├── practice02/          # 练习目录2 - 交互式聊天
-│   └── chat_client.py    # 交互式聊天客户端
+├── practice02/          # 练习目录2 - 交互式聊天与工具调用
+│   ├── chat_client.py    # 交互式聊天客户端
+│   ├── toolCaller.py     # 工具调用客户端（文件管理）
+│   └── tool_chat_client.py # 工具调用客户端（文件管理+网络访问）
+├── practice03/          # 练习目录3 - 聊天记录总结
+│   └── chat_summary_client.py # 带聊天记录总结功能的客户端
 ├── venv/               # 虚拟环境
 ├── .env                # 环境配置文件（用户创建）
 ├── .env.example        # 环境配置示例
@@ -38,6 +42,47 @@ project1/
 - MAX_TOKENS: 1000
 - TEMPERATURE: 0.7
 
+### practice02/toolCaller.py
+**功能用途：**
+- 工具调用：基于LLM的智能工具调用能力
+- 文件管理：6个核心文件操作工具（列出、重命名、删除、创建、读取、网络访问）
+- 智能助手：通过自然语言理解用户意图并执行相应操作
+- 循环对话：持续运行直到用户Ctrl+C退出
+- 性能统计：每次操作后显示token消耗和性能指标
+
+**6个工具函数：**
+1. `list_files(directory)`: 列出目录下所有文件，包含文件类型、大小、修改时间
+2. `rename_file(directory, old_name, new_name)`: 修改指定目录下文件名
+3. `delete_file(directory, filename)`: 删除指定目录下的文件
+4. `create_file(directory, filename, content)`: 在指定目录创建新文件并写入内容
+5. `read_file_content(directory, filename)`: 读取指定目录下文件的内容
+6. `curl_network_request(url, method, headers, data)`: 通过HTTP/HTTPS访问网页获取内容
+
+**核心功能：**
+- `load_env()`: 加载并解析.env文件中的配置
+- `list_files()`: 列出目录文件及其属性信息
+- `rename_file()`: 文件重命名操作
+- `delete_file()`: 文件删除操作
+- `create_file()`: 文件创建和写入操作
+- `read_file_content()`: 文件内容读取操作
+- `curl_network_request()`: 网络访问获取网页内容
+- `execute_tool()`: 执行工具调用的统一入口
+- `call_llm_with_tools()`: 带工具调用的LLM流式调用
+- `process_tool_calls()`: 处理工具调用结果并继续对话
+
+**系统提示词设计：**
+- 清晰定义6个工具的能力和用途
+- 说明工具使用的最佳实践
+- 强调安全操作注意事项
+- 指导AI正确理解和执行用户意图
+
+**默认配置：**
+- BASE_URL: http://127.0.0.1:1234（本地模型默认地址）
+- MODEL: qwen3.5-4b（默认模型）
+- API_KEY: qwen3.5-4b（默认API密钥）
+- MAX_TOKENS: 2000
+- TEMPERATURE: 0.7
+
 ### practice02/chat_client.py
 **功能用途：**
 - 交互式聊天：支持在终端中输入聊天信息
@@ -49,6 +94,75 @@ project1/
 **核心功能：**
 - `load_env()`: 加载并解析.env文件中的配置
 - `call_llm_stream(prompt, env_vars, messages)`: 流式调用LLM API并实时显示响应
+
+**默认配置：**
+- BASE_URL: http://127.0.0.1:1234（本地模型默认地址）
+- MODEL: qwen3.5-4b（默认模型）
+- API_KEY: qwen3.5-4b（默认API密钥）
+- MAX_TOKENS: 1000
+- TEMPERATURE: 0.7
+
+### practice02/tool_chat_client.py
+**功能用途：**
+- 工具调用：基于LLM的智能工具调用能力（文件管理+网络访问）
+- 文件管理：6个核心文件操作工具（列出、重命名、删除、创建、读取）
+- 网络访问：支持HTTP/HTTPS网页访问功能
+- 智能助手：通过自然语言理解用户意图并执行相应操作
+- 循环对话：持续运行直到用户Ctrl+C退出
+- 性能统计：每次操作后显示token消耗和性能指标
+
+**6个工具函数：**
+1. `list_files(directory)`: 列出目录下所有文件，包含文件类型、大小、修改时间
+2. `rename_file(directory, old_name, new_name)`: 修改指定目录下文件名
+3. `delete_file(directory, filename)`: 删除指定目录下的文件
+4. `create_file(directory, filename, content)`: 在指定目录创建新文件并写入内容
+5. `read_file_content(directory, filename)`: 读取指定目录下文件的内容
+6. `curl_network_request(url, method, headers, data)`: 通过HTTP/HTTPS访问网页获取内容
+
+**核心功能：**
+- `load_env()`: 加载并解析.env文件中的配置
+- `list_files()`: 列出目录文件及其属性信息
+- `rename_file()`: 文件重命名操作
+- `delete_file()`: 文件删除操作
+- `create_file()`: 文件创建和写入操作
+- `read_file_content()`: 文件内容读取操作
+- `curl_network_request()`: 网络访问获取网页内容
+- `execute_tool()`: 执行工具调用的统一入口
+- `call_llm_with_tools()`: 带工具调用的LLM流式调用
+- `process_tool_calls()`: 处理工具调用结果并继续对话
+
+**系统提示词设计：**
+- 清晰定义6个工具的能力和用途
+- 说明工具使用的最佳实践
+- 强调安全操作注意事项
+- 指导AI正确理解和执行用户意图
+
+**默认配置：**
+- BASE_URL: http://127.0.0.1:1234（本地模型默认地址）
+- MODEL: qwen3.5-4b（默认模型）
+- API_KEY: qwen3.5-4b（默认API密钥）
+- MAX_TOKENS: 2000
+- TEMPERATURE: 0.7
+
+### practice03/chat_summary_client.py
+**功能用途：**
+- 交互式聊天：支持在终端中输入聊天信息
+- 流式输出：实时显示AI的响应，模拟真实对话体验
+- 聊天记录总结：自动检测聊天历史长度，超过阈值时进行总结压缩
+- 智能压缩：对前70%的聊天内容进行总结，保留最后30%的原文
+- 性能统计：每次对话后显示token消耗和性能指标
+
+**核心功能：**
+- `load_env()`: 加载并解析.env文件中的配置
+- `call_llm(prompt, env_vars, messages)`: 调用LLM进行聊天记录总结
+- `summarize_chat_history(messages, env_vars)`: 总结聊天历史记录
+- `calculate_context_length(messages)`: 计算聊天上下文长度
+- `calculate_chat_rounds(messages)`: 计算聊天轮数
+- `call_llm_stream(prompt, env_vars, messages)`: 流式调用LLM API并实时显示响应
+
+**总结触发条件：**
+- 聊天轮数超过5轮
+- 聊天上下文长度超过3000字符
 
 **默认配置：**
 - BASE_URL: http://127.0.0.1:1234（本地模型默认地址）
@@ -73,6 +187,20 @@ project1/
 - 对话管理：聊天历史记录、上下文管理
 - 事件处理：键盘中断处理、异常捕获
 - 用户体验：实时反馈、界面提示、性能指标
+
+### Practice 03 - 工具调用
+- 函数定义：JSON格式的工具函数定义
+- 系统提示词：工具调用能力的设计与实现
+- 工具执行：动态执行LLM返回的工具调用请求
+- 结果处理：工具执行结果的反馈与继续对话
+- 循环调用：支持连续多次工具调用
+
+### Practice 04 - 聊天记录总结
+- 上下文管理：自动检测聊天历史长度和轮数
+- 智能总结：对聊天记录进行智能压缩和总结
+- 内容保留：保留最近的聊天内容，总结较早的内容
+- 阈值控制：基于轮数和字符数的双重阈值触发
+- 性能优化：减少Token使用，提高对话效率
 
 ## 使用方法
 
@@ -112,6 +240,81 @@ project1/
    - 实时的AI响应
    - 每次对话后的性能统计
    - 持续的对话历史
+
+### Practice 03 - 工具调用
+1. **配置环境：**
+   - 使用与practice01相同的.env配置
+
+2. **运行工具调用客户端：**
+   ```bash
+   cd practice02
+   python toolCaller.py
+   ```
+
+3. **使用方法：**
+   - 在终端中输入文件操作指令（如"列出D:\\test目录下的文件"）
+   - 观察AI自动调用相应工具并返回结果
+   - 可以进行连续的文件操作
+   - 按Ctrl+C退出
+
+4. **支持的指令示例：**
+   - "列出D:\\test目录下的所有文件"
+   - "将D:\\test目录下的old.txt重命名为new.txt"
+   - "删除D:\\test目录下的temp.txt"
+   - "在D:\\test目录下创建一个readme.txt，内容为'Hello World'"
+   - "读取D:\\test目录下的config.txt内容"
+
+### Practice 04 - 工具调用（增强版：文件管理+网络访问）
+1. **配置环境：**
+   - 使用与practice01相同的.env配置
+
+2. **运行增强版工具调用客户端：**
+   ```bash
+   cd practice02
+   python tool_chat_client.py
+   ```
+
+3. **使用方法：**
+   - 在终端中输入文件操作或网络访问指令
+   - 观察AI自动调用相应工具并返回结果
+   - 可以进行连续的文件操作和网络访问
+   - 按Ctrl+C退出
+
+4. **支持的指令示例：**
+   - "列出D:\\test目录下的所有文件"
+   - "访问 https://www.example.com 并获取页面内容"
+   - "在D:\\test目录下创建一个info.txt，内容为'测试内容'"
+   - "读取D:\\test目录下的config.txt内容"
+   - "帮我访问百度首页看看能否正常访问"
+
+### Practice 05 - 聊天记录总结
+1. **配置环境：**
+   - 使用与practice01相同的.env配置
+
+2. **运行聊天记录总结客户端：**
+   ```bash
+   cd practice03
+   python chat_summary_client.py
+   ```
+
+3. **使用方法：**
+   - 在终端中输入消息并按回车
+   - 观察AI的实时流式响应
+   - 当聊天超过5轮或上下文超过3000字符时，系统会自动进行总结
+   - 继续输入新的问题，系统会保持对话上下文
+   - 按Ctrl+C退出聊天
+
+4. **查看结果：**
+   - 实时的AI响应
+   - 每次对话后的性能统计
+   - 聊天轮数和上下文长度的实时显示
+   - 自动总结的提示信息
+
+5. **预期行为：**
+   - 当聊天轮数超过5轮时，系统会自动总结前70%的内容
+   - 当上下文长度超过3000字符时，系统会自动总结前70%的内容
+   - 总结后会保留最后30%的聊天内容原文
+   - 总结内容会作为系统消息添加到聊天历史中
 
 ## 支持的LLM服务
 - 本地模型：通过Ollama等工具部署的本地模型
