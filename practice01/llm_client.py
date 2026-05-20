@@ -105,7 +105,12 @@ if __name__ == "__main__":
     output, stats = call_llm(prompt, env_vars)
     
     print("\nResponse:")
-    print(output)
+    try:
+        print(output)
+    except UnicodeEncodeError:
+        # 处理编码问题，替换无法编码的字符
+        output_encoded = output.encode('utf-8', 'replace').decode('utf-8')
+        print(output_encoded)
     
     print("\nStatistics:")
     print(f"Input tokens: {stats['input_tokens']}")

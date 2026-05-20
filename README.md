@@ -13,7 +13,9 @@ project1/
 ├── practice03/          # 练习目录3 - 聊天记录总结
 │   └── chat_summary_client.py # 带聊天记录总结功能的客户端
 ├── practice04/          # 练习目录4 - 智能聊天日志与历史搜索
-│   └── chat_logger_client.py # 带5W规则信息提取和历史搜索功能的客户端
+│   ├── chat_logger_client.py # 带5W规则信息提取和历史搜索功能的客户端
+│   ├── anythingllm_client.py # 带AnythingLLM集成的聊天客户端
+│   └── test_anythingllm.py # AnythingLLM查询测试脚本
 ├── venv/               # 虚拟环境
 ├── .env                # 环境配置文件（用户创建）
 ├── .env.example        # 环境配置示例
@@ -92,10 +94,21 @@ project1/
 - 历史记录：自动将历史聊天记录添加到上下文，保持对话连贯性
 - 持续对话：循环运行直到用户按Ctrl+C退出
 - 性能统计：每次对话后显示token消耗和性能指标
+- AnythingLLM集成：当用户提到"文档仓库"、"文件仓库"或"仓库"时自动查询AnythingLLM
 
 **核心功能：**
 - `load_env()`: 加载并解析.env文件中的配置
+- `anythingllm_query(message, env_vars)`: 调用AnythingLLM的聊天API
+- `execute_tool(function_name, arguments, env_vars)`: 执行工具调用
+- `call_llm_with_tools(messages, env_vars)`: 带工具调用的LLM流式调用
+- `process_tool_calls(tool_calls, messages, env_vars)`: 处理工具调用结果
 - `call_llm_stream(prompt, env_vars, messages)`: 流式调用LLM API并实时显示响应
+
+**工具定义：**
+- `anythingllm_query(message)`: 查询AnythingLLM文档仓库，获取文档相关信息
+
+**触发条件：**
+- 当用户提到"文档仓库"、"文件仓库"或"仓库"时自动调用工具
 
 **默认配置：**
 - BASE_URL: http://127.0.0.1:1234（本地模型默认地址）
@@ -103,6 +116,8 @@ project1/
 - API_KEY: qwen3.5-4b（默认API密钥）
 - MAX_TOKENS: 1000
 - TEMPERATURE: 0.7
+- ANYTHINGLLM_API_KEY: （从.env文件读取）
+- ANYTHINGLLM_WORKSPACE_SLUG: my-workspace（默认工作区）
 
 ### practice02/tool_chat_client.py
 **功能用途：**
@@ -219,6 +234,46 @@ project1/
 - TEMPERATURE: 0.7
 - CHAT_INTERVAL: 5（每5次聊天触发一次信息提取）
 
+### practice04/anythingllm_client.py
+**功能用途：**
+- 交互式聊天：支持在终端中输入聊天信息
+- 流式输出：实时显示AI的响应，模拟真实对话体验
+- AnythingLLM集成：通过`/anythingllm`命令手动查询AnythingLLM
+- 聊天记录总结：自动检测聊天历史长度，超过阈值时进行总结压缩
+- 性能统计：每次对话后显示token消耗和性能指标
+
+**核心功能：**
+- `load_env()`: 加载并解析.env文件中的配置
+- `anythingllm_query(message, env_vars)`: 调用AnythingLLM的聊天API
+- `call_llm(prompt, env_vars, messages)`: 调用LLM进行总结
+- `summarize_chat_history(messages, env_vars)`: 总结聊天历史记录
+- `calculate_context_length(messages)`: 计算聊天上下文长度
+- `calculate_chat_rounds(messages)`: 计算聊天轮数
+- `call_llm_stream(prompt, env_vars, messages)`: 流式调用LLM API并实时显示响应
+
+**使用方式：**
+- 输入普通消息进行正常聊天
+- 输入`/anythingllm 你的问题`查询AnythingLLM
+
+**默认配置：**
+- BASE_URL: http://127.0.0.1:1234（本地模型默认地址）
+- MODEL: qwen3.5-4b（默认模型）
+- API_KEY: qwen3.5-4b（默认API密钥）
+- MAX_TOKENS: 1000
+- TEMPERATURE: 0.7
+- ANYTHINGLLM_API_KEY: （从.env文件读取）
+- ANYTHINGLLM_WORKSPACE_SLUG: my-workspace（默认工作区）
+
+### practice04/test_anythingllm.py
+**功能用途：**
+- 测试AnythingLLM查询功能
+- 验证环境变量配置
+- 测试中文编码处理
+
+**使用方式：**
+- 运行脚本自动测试AnythingLLM查询功能
+- 查看测试结果和响应内容
+
 ## 教学目标
 
 ### Practice 01 - 基础LLM调用
@@ -256,6 +311,14 @@ project1/
 - 意图识别：多层级意图检测（命令前缀、关键词、LLM语义分析）
 - 历史搜索：结合本地日志文件进行智能历史查询
 - RAG基础：实现简单的检索增强生成（Retrieval-Augmented Generation）
+
+### Practice 06 - AnythingLLM集成
+- 外部API集成：使用subprocess调用curl命令访问AnythingLLM API
+- 工具调用扩展：添加新的工具定义和function call调用
+- 系统提示词设计：明确触发条件和工具使用场景
+- 环境配置管理：从.env文件读取和解析配置
+- 中文编码处理：确保中文字符正确处理
+- 错误处理：完整的异常捕获和处理机制
 
 ## 使用方法
 
@@ -408,6 +471,80 @@ project1/
    - 信息自动追加到日志文件
    - 搜索历史时，系统会结合日志内容回答
 
+### Practice 07 - 智能聊天与AnythingLLM集成（自动触发）
+1. **配置环境：**
+   - 在.env文件中添加AnythingLLM配置：
+     ```
+     # AnythingLLM 本地知识库配置
+     ANYTHINGLLM_API_KEY=你的API密钥
+     ANYTHINGLLM_WORKSPACE_SLUG=my-workspace
+     ```
+
+2. **运行聊天客户端：**
+   ```bash
+   cd practice02
+   python chat_client.py
+   ```
+
+3. **使用方法：**
+   - 在终端中输入消息并按回车
+   - 当提到"文档仓库"、"文件仓库"或"仓库"时，系统会自动调用AnythingLLM
+   - 观察AI的实时流式响应
+   - 按Ctrl+C退出聊天
+
+4. **触发示例：**
+   - "文档仓库中有什么内容？"
+   - "文件仓库里有关于机器学习的文档吗？"
+   - "仓库里有项目的技术文档吗？"
+
+5. **查看结果：**
+   - 实时的AI响应
+   - 工具调用的提示信息
+   - 每次对话后的性能统计
+
+### Practice 08 - 智能聊天与AnythingLLM集成（手动触发）
+1. **配置环境：**
+   - 使用与Practice 07相同的.env配置
+
+2. **运行增强版聊天客户端：**
+   ```bash
+   cd practice04
+   python anythingllm_client.py
+   ```
+
+3. **使用方法：**
+   - 在终端中输入普通消息进行正常聊天
+   - 输入`/anythingllm 你的问题`手动查询AnythingLLM
+   - 观察AI的实时流式响应
+   - 当聊天超过5轮或上下文超过3000字符时，系统会自动进行总结
+   - 按Ctrl+C退出聊天
+
+4. **使用示例：**
+   - 普通聊天：`你好，今天天气怎么样？`
+   - 查询AnythingLLM：`/anythingllm 什么是人工智能？`
+
+5. **查看结果：**
+   - 实时的AI响应
+   - 每次对话后的性能统计
+   - 聊天轮数和上下文长度的实时显示
+   - 自动总结的提示信息
+
+### Practice 09 - AnythingLLM查询测试
+1. **配置环境：**
+   - 使用与Practice 07相同的.env配置
+
+2. **运行测试脚本：**
+   ```bash
+   cd practice04
+   python test_anythingllm.py
+   ```
+
+3. **查看结果：**
+   - 环境变量加载状态
+   - ANYTHINGLLM_API_KEY和ANYTHINGLLM_WORKSPACE_SLUG配置
+   - 测试查询的响应结果
+   - 中文编码处理测试
+
 ## 支持的LLM服务
 - 本地模型：通过Ollama等工具部署的本地模型
 - 国内服务：智谱AI、百川智能等OpenAI兼容服务
@@ -422,7 +559,7 @@ project1/
 
 ## 技术栈
 - Python 3.11+
-- 标准库：os, json, time, http.client, urllib.parse
+- 标准库：os, json, time, http.client, urllib.parse, subprocess
 - 无第三方依赖
 
 ## 注意事项
